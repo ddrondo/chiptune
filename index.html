@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChipTune</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17263a;--sub:#50647a;--bg:#f1f5f9;--line:#dce4ec;--blue:#1154bb;--mint:#9aefcc}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 "Segoe UI",Arial,sans-serif}
+h1,h2,p{margin:0}input{font:inherit;cursor:pointer;touch-action:manipulation}
+input:focus-visible{outline:3px solid #599aff;outline-offset:3px}
+.wrap{width:min(1170px,94%);margin:auto}header{background:#10233a;color:white}
+header .wrap,.line,.row{display:flex;align-items:center;gap:12px}
+header .wrap,.line{justify-content:space-between}
+header .wrap{padding:18px 0}
+.brand{font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-1px;font-weight:800}.brand b{color:var(--mint)}
+header span{font-size:15px;color:#cbd9ed}
+.intro{padding:22px 0;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:23px;align-items:start;padding-bottom:60px}
+.card,aside{border-radius:17px;border:1px solid var(--line);background:white;overflow:hidden}
+.card{margin-bottom:15px}.heading{padding:20px 21px 16px}.heading h2{font-size:20px;letter-spacing:-.4px}
+.heading p,.note,.row small,.row ul,.brief{color:var(--sub);font-size:13px;font-weight:400}
+.row{padding:14px 21px;border-top:1px solid #e8edf2;cursor:pointer;min-height:64px}
+.row:hover{background:#f6f9fd}.row.on{background:#edf5ff}
+.row input{width:20px;height:20px;accent-color:var(--blue);margin:0;flex:none}
+.row strong{display:block;font-weight:600}.row small{display:block;margin-top:3px}.row ul{margin:3px 0 0;padding-left:1.3em}
+.grow{flex:1;min-width:0}.price{white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}
+.tag{font-weight:600;background:#e3eefa;color:#134e93;border-radius:6px;display:inline-block;font-size:11px;vertical-align:1px;padding:2px 6px;margin:2px 0 0 4px}
+.note{padding:12px 21px 16px;border-top:1px solid var(--line)}
+aside{position:sticky;top:14px;box-shadow:0 10px 28px #2945660d}
+.total{background:#10233a;color:white;padding:22px}
+.total h2{font-size:16px;font-weight:500;color:#ccdef4}.sum{font-weight:700;font-size:39px;letter-spacing:-1.4px}
+#blocks{font-size:13px;color:var(--mint)}
+#bill{padding:16px 20px}.line{padding:5px 0;align-items:baseline;font-size:14px}
+.subtotal{padding-top:10px;margin-top:9px;border-top:1px solid var(--line);font-weight:650}
+#status{font-size:13px;margin:0 20px 16px;color:#74501e;background:#fff6e3;border-radius:9px;padding:10px 12px}
+#status:empty{display:none}
+.work{padding:12px 20px 16px;border-top:1px solid var(--line)}
+.work label{display:flex;align-items:center;gap:10px;font-weight:650;margin-bottom:6px}.work input{width:21px;height:21px;accent-color:var(--blue)}
+.explain{padding:16px 21px;color:var(--sub);font-size:13px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 20px 16px}
+.actions button{padding:10px 4px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;background:white;color:var(--ink);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+.actions button:hover{border-color:var(--blue)}
+.actions button:focus-visible{outline:3px solid #599aff;outline-offset:3px}
+#copy{background:var(--blue);color:white;border-color:var(--blue)}
+#copy:hover{background:#0d469d}
+#copybox{margin:0 20px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;user-select:all}
+#copybox:empty{display:none}
+.mobile-total{display:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr) 315px;gap:12px}.heading,.row{padding:13px}}
+@media(max-width:760px){
+ main{display:block;padding-bottom:84px}aside{position:static}.intro{padding:16px 0;font-size:14px}
+ .row{gap:9px;font-size:14px}.row small,.row ul{font-size:12px}.heading h2{font-size:18px}
+ .mobile-total{display:flex;justify-content:space-between;align-items:center;background:#10233a;color:white;padding:14px 5% calc(14px + env(safe-area-inset-bottom));position:fixed;bottom:0;left:0;right:0;box-shadow:0 -4px 14px #192c4615}
+ .mobile-total strong{color:var(--mint)}
+}
+@media print{body{background:white}header{background:white;color:var(--ink)}header span,.brand b{color:var(--ink)}main{display:block}.actions,.mobile-total,#copybox{display:none}aside{box-shadow:none;position:static}.row,.heading,aside{break-inside:avoid}.total,.total h2,#blocks{background:white;color:#10233a}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 class="brand">Chip<b>Tune</b></h1><span>Ford Focus II</span></div></header>
+<div class="wrap">
+<p class="intro">Цены на прошивки для одного автомобиля. Отметьте нужные доработки, чтобы увидеть общую стоимость.</p>
+<main>
+<section aria-label="Доработки">
+<div id="catalog"></div>
+<p class="card explain">Если доработка затрагивает два блока, она отмечается в обоих разделах и учитывается в сумме один раз.</p>
+</section>
+<aside aria-label="Расчёт стоимости">
+<div class="total" aria-live="polite"><h2>Итого</h2><div class="sum" id="sum">0 ₽</div><div id="blocks"></div></div>
+<div id="bill"></div>
+<div class="work"><label><input id="flash" type="checkbox">Заливка прошивок через меня</label><div class="brief" id="labor"></div></div>
+<div id="status"></div>
+<div class="actions">
+<button type="button" id="copy" aria-live="polite">Копировать</button>
+<button type="button" id="clear">Сбросить</button>
+</div>
+<div id="copybox"></div>
+</aside>
+</main></div>
+<div class="mobile-total"><span>Итого</span><strong id="mobile">0 ₽</strong></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rub=n=>n.toLocaleString("ru-RU")+" ₽";
+const sections={
+ IC:["IC · Приборная панель (Большой экран)","8V4T-14C026-ZA · 509"],
+ PCM:["PCM · Двигатель и круиз","lim на 7M51BAD · Нужны совместимые кнопки и конфигурация круиза"],
+ TCM:["TCM · Автоматическая коробка","4F27E · 5M5P-14C337-EA"],
+ NX:["Blaupunkt · TravelPilot NX","Русский интерфейс · Профиль выбирается по магнитоле"],
+ FX:["Blaupunkt · TravelPilot FX","SP4.1 · 0841 и 0741"],
+ Novero:["Bluetooth · Novero","CS7T-14D205-AH · Стоимость модуля не включена"]
+};
+const items={
+ temp:["IC","Температура двигателя","Показания в градусах и доработка стрелки",1000],
+ speed:["IC","Цифровой спидометр","Крупная текущая скорость на отдельной странице",1000],
+ view:["IC","Индикация круиза","Заданная скорость, значок и пауза",700],
+ engine:["IC","Параметры двигателя","Обороты, напряжение и температура на одном экране",900],
+ cruise:["PCM","Доработка круиз-контроля",["Порог включения на 7M51BAD — около 5 км/ч","Короткое нажатие SET± — шаг 1 км/ч","Удержание SET± — шаг 5 км/ч каждые 0,5 с"],1500],
+ lim:["IC PCM","Ограничитель скорости lim",["Минимальный лимит — 40 км/ч","Короткое нажатие SET± — шаг 1 км/ч","Удержание SET± — шаг 5 км/ч каждые 0,5 с","Значок lim и заданная скорость на приборной панели","Нажатие педали газа на 80% и более — пауза и звуковой сигнал","RES — возврат к заданному лимиту"],4500],
+ tps:["IC PCM","Показания дросселя","Вывод фактического положения заслонки из PCM без изменения отклика",500],
+ sport:["TCM","Переключаемый режим Sport","Drive и Sport, отображение текущей передачи на совместимой приборке",3500],
+ nx:["NX","Русский интерфейс NX","Меню, кириллица в телефонной книге и музыкальные теги Bluetooth",5500],
+ scroll:["NX","Прокрутка USB и CD","Длинные названия треков, исполнителей и альбомов",1000],
+ music:["NX Novero","Длинные названия по Bluetooth","Передача длинного текста из Novero и прокрутка на NX",1500],
+ contacts:["NX Novero","Длинные имена и фамилии","Novero передаёт больше символов имени. NX прокручивает имя и фамилию при звонке, в книге и журналах вызовов. Номер остаётся на месте.",2000],
+ fx:["FX","Русский интерфейс FX","Меню, имена в книге и при звонке, названия треков и исполнители",5500],
+ fxMusic:["Novero","Длинные названия","Для длинных названий треков по Bluetooth на FX нужно прошить только блок Novero.",1000]
+};
+const selected=new Set();
+const sectionsFor=id=>id==="fxMusic"?["FX","Novero"]:items[id][0].split(" ");
+const radioFor=id=>sectionsFor(id).find(k=>k==="NX"||k==="FX");
+function select(id,yes){
+ if(yes){
+  const radio=radioFor(id);
+  if(radio)for(const key of selected){
+   const other=radioFor(key);
+   if(other&&other!==radio)selected.delete(key);
+  }
+  selected.add(id);
+ }else selected.delete(id);
+}
+function quote(picked,flash){
+ const s=new Set(picked);
+ const rates={IC:1000,PCM:2000,TCM:2000,NX:1500,Novero:1000,FX:1500};
+ const keys=Object.keys(items).filter(k=>s.has(k));
+ const blocks=Object.keys(sections).filter(b=>keys.some(k=>items[k][0].split(" ").includes(b)));
+ const lines=keys.map(k=>[items[k][1]+" · "+(k==="fxMusic"?"Novero для FX":items[k][0].replace(" "," + ")),items[k][3]]);
+ const work=blocks.map(k=>[k,rates[k]]);
+ const sum=a=>a.reduce((n,row)=>n+row[1],0);
+ const files=sum(lines),labor=flash?sum(work):0;
+ return {blocks,lines,work,files,labor,amount:files+labor,possible:sum(work)};
+}
+function renderCatalog(){
+ $("catalog").innerHTML=Object.entries(sections).map(([k,[title,desc]])=>{
+  const rows=Object.entries(items).filter(([id])=>sectionsFor(id).includes(k)).map(([id,[mods,name,hint,price]])=>{
+   const pair=mods.includes(" ")?`<span class="tag">${mods.replace(" "," + ")}</span>`:"";
+   const description=Array.isArray(hint)?`<ul>${hint.map(text=>`<li>${text}</li>`).join("")}</ul>`:`<small>${hint}</small>`;
+   const label=rub(price);
+   return `<label class="row"><input type="checkbox" data-item="${id}" id="${k}-${id}"><div class="grow"><strong>${name} ${pair}</strong>${description}</div><span class="price">${label}</span></label>`;
+  }).join("");
+  return `<div class="card"><div class="heading"><div><h2>${title}</h2><p>${desc}</p></div></div>${rows}${k==="NX"||k==="FX"?'<p class="note">На одну машину выбирается только одна магнитола. Выбор другой модели заменит предыдущую.</p>':""}</div>`;
+ }).join("");
+}
+function render(){
+ const q=quote(selected,$("flash").checked);
+ for(const input of $("catalog").querySelectorAll("input[data-item]")){
+  input.checked=selected.has(input.dataset.item);
+  input.closest("label").classList.toggle("on",input.checked);
+ }
+ $("sum").textContent=$("mobile").textContent=rub(q.amount);
+ $("blocks").textContent=q.blocks.length?q.blocks.join("  +  "):"На один автомобиль";
+ const line=([key,n])=>`<div class="line"><span>${key}</span><span class="price">${rub(n)}</span></div>`;
+ $("bill").innerHTML=q.lines.length?q.lines.map(line).join("")+`<div class="line subtotal">Файлы <span>${rub(q.files)}</span></div><div class="line">Заливка <span>${$("flash").checked?rub(q.labor):"Не выбрана"}</span></div>`:'<p class="brief">Здесь появится стоимость выбранных доработок и заливки.</p>';
+ $("labor").textContent=q.blocks.length?($("flash").checked?"":"Можно добавить за "+rub(q.possible)+". ")+q.work.map(([k,n])=>k+" — "+rub(n)).join(" · "):"Цена зависит от выбранных блоков.";
+ $("status").textContent=q.blocks.length?"Цена зависит от версии ПО и совместимости комплекта.":"";
+ $("copy").textContent="Копировать";
+ $("copybox").textContent="";
+}
+function calculation(){
+ const flash=$("flash").checked;
+ const q=quote(selected,flash);
+ return [
+  "ChipTune · Ford Focus II",
+  ...q.lines.map(([name,price])=>name+" — "+rub(price)),
+  "Файлы — "+rub(q.files),
+  flash&&q.blocks.length?"Заливка — "+rub(q.labor)+" ("+q.blocks.join(" + ")+")":"Без заливки",
+  "Итого — "+rub(q.amount)
+ ].join("\n");
+}
+$("copy").onclick=async()=>{
+ const text=calculation();
+ const box=$("copybox");
+ try{
+  await navigator.clipboard.writeText(text);
+  if(text!==calculation())return;
+  box.textContent="";
+  $("copy").textContent="Скопировано";
+ }catch{
+  if(text!==calculation())return;
+  box.textContent=text;
+  const range=document.createRange();
+  range.selectNodeContents(box);
+  const selection=window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  $("copy").textContent="Выделено";
+ }
+};
+$("catalog").onchange=e=>{
+ select(e.target.dataset.item,e.target.checked);
+ render();
+};
+$("flash").onchange=render;
+$("clear").onclick=()=>{
+ selected.clear();
+ $("flash").checked=false;
+ render();
+};
+renderCatalog();
+render();
+</script>
+</body>
+</html>
